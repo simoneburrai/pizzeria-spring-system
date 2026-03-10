@@ -1,22 +1,46 @@
 package com.example.pizzeria.services;
 
-import com.example.pizzeria.classes.Drink;
-import com.example.pizzeria.classes.Pizza;
-import lombok.Getter;
+import com.example.pizzeria.models.Drink;
+import com.example.pizzeria.models.Pizza;
+import com.example.pizzeria.repositories.ProdottoDAO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class MenuService {
 
     private String nome;
-    @Getter
-    @Autowired  private List<Pizza> pizze = new ArrayList<>();
-    @Getter
-    @Autowired  private List<Drink> drinks = new ArrayList<>();
+
+    @Autowired private ProdottoDAO prodottoDAO;
+    @Autowired  private List<Pizza> pizze;
+    @Autowired  private List<Drink> drinks;
+
+    public List<Pizza> getPizze() {
+        // Legge dal DB e filtra per Pizze
+        return prodottoDAO.findAllProdotti().stream()
+                .filter(p -> p instanceof Pizza)
+                .map(p -> (Pizza) p)
+                .toList();
+    }
+
+    public List<Drink> getDrinks() {
+        // Legge dal DB e filtra per Pizze
+        return prodottoDAO.findAllProdotti().stream()
+                .filter(p -> p instanceof Drink)
+                .map(p -> (Drink) p)
+                .toList();
+    }
+
+    public void inizializzaDatabase() {
+        if (prodottoDAO.findAllProdotti().isEmpty()) {
+            pizze.forEach(prodottoDAO::createProdotto);
+            drinks.forEach(prodottoDAO::createProdotto);
+        }
+    }
+
+
 
     public void stampaMenu() {
         System.out.println("-------------");

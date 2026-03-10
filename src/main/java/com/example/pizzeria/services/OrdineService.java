@@ -1,11 +1,15 @@
 package com.example.pizzeria.services;
 
-import com.example.pizzeria.classes.Cliente;
-import com.example.pizzeria.classes.Ordine;
-import com.example.pizzeria.classes.Prodotto;
-import com.example.pizzeria.classes.TipoOrdine;
+import com.example.pizzeria.models.Cliente;
+import com.example.pizzeria.models.Ordine;
+import com.example.pizzeria.models.Prodotto;
+import com.example.pizzeria.models.TipoOrdine;
+import com.example.pizzeria.repositories.ClienteDAO;
+import com.example.pizzeria.repositories.OrdineDAO;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,29 +17,57 @@ import java.util.List;
 @Service
 public class OrdineService {
 
-    private static Long count= 1L;
-    private List<Ordine> ordini = new ArrayList<>();
+    @Autowired
+    private OrdineDAO ordineDAO;
+    @Autowired
+    private ClienteDAO clienteDAO;
 
     @Value("${pizzeria.costo-coperto}")
     private double costoCoperto;
     @Value("${pizzeria.costo-consegna}")
     private double costoConsegna;
 
-    public void creaOrdine(Cliente cliente, List<Prodotto> prodotti, TipoOrdine tipoOrdine){
+    @Transactional
+    public void creaOrdine(Cliente cliente, List<Prodotto> prodotti, TipoOrdine tipoOrdine) {
 
-        Ordine o = new Ordine(count++, cliente, prodotti, totaleOrdine(prodotti, tipoOrdine), tipoOrdine);
-        this.ordini.add(o);
+        Cliente clienteEsistente = clienteDAO.findByTelefono(cliente.getNumeroTelefono());
+
+        if (clienteEsistente == null) {
+            clienteDAO.createCliente(cliente);
+        } else {
+            cliente = clienteEsistente;
+        }
+
+        double totale = totaleOrdine(prodotti, tipoOrdine);
+
+        Ordine o = new Ordine();
+        o.setCliente(cliente);
+        o.setProdotti(prodotti);
+        o.setTipoOrdine(tipoOrdine);
+        o.setTotaleOrdine(totale);
+
+        ordineDAO.createOrdine(o);
     }
 
     public void stampaOrdini(){
-        ordini.forEach(System.out::println);
+        List<Ordine> ordini = ordineDAO.findAllOrdini();
+        ordini.forEach(o -> {
+            if (o.getCliente() != null) {
+                Cliente c = clienteDAO.findCliente(o.getCliente().getId());
+                o.setCliente(c);
+            }
+            List<Prodotto> prodotti = ordineDAO.prodottiOrdine(o.getId());
+            o.setProdotti(prodotti);
+
+            System.out.println(o);
+        });
     }
 
     public double checkTipoOrdine(TipoOrdine tipoOrdine){
         return switch (tipoOrdine){
             case AL_TAVOLO -> costoCoperto;
-            case TAKE_AWAY -> costoConsegna;
-            case CONSEGNA -> 0.0;
+            case TAKE_AWAY -> 0.0;
+            case CONSEGNA -> costoConsegna;
         };
     }
 

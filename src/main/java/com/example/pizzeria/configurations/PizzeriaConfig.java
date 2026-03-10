@@ -1,7 +1,7 @@
 package com.example.pizzeria.configurations;
 
-import com.example.pizzeria.classes.Drink;
-import com.example.pizzeria.classes.Pizza;
+import com.example.pizzeria.models.Drink;
+import com.example.pizzeria.models.Pizza;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

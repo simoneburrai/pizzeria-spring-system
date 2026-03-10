@@ -1,4 +1,4 @@
-package com.example.pizzeria.classes;
+package com.example.pizzeria.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 public class Ordine {
 
-    private Long id;
+    private int id;
     private Cliente cliente;
     private List<Prodotto> prodotti;
     private double totaleOrdine;

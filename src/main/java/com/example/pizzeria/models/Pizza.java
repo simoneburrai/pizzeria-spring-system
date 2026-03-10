@@ -1,4 +1,4 @@
-package com.example.pizzeria.classes;
+package com.example.pizzeria.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,6 +11,11 @@ import java.util.List;
 @Data
 public class Pizza extends Prodotto{
     private List<String> ingredienti;
+
+    public Pizza(int id, String nome,  List<String> ingredienti, double prezzo) {
+        super(id, nome, prezzo);
+        this.ingredienti = ingredienti;
+    }
 
     public Pizza(String nome,  List<String> ingredienti, double prezzo) {
         super(nome, prezzo);
